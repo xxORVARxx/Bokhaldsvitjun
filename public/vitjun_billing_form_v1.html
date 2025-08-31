@@ -724,7 +724,7 @@
                                 <th>Mælieining</th>
                                 <th>Verð pr. einingu</th>
                                 <th>Skattflokkur</th>
-                                <th>Afsláttur</th>
+                                <th>Afsláttur %</th>
                                 <th>Upphæð</th>
                                 <th>Upphæð með skatti</th>
                                 <th></th>
@@ -735,7 +735,25 @@
                                 <td><input type="text" class="item-code" placeholder="Vörunr."></td>
                                 <td><input type="text" class="item-name" placeholder="Nafn vöru/þjónustu"></td>
                                 <td><input type="number" class="quantity" placeholder="1" min="1" step="1.00"></td>
-                                <td><input type="text" class="unit" placeholder="stk."></td>
+                                <td>
+                                    <!-- Stykki
+                                        Kílógramm
+                                        Mánuður
+                                        Pakki
+                                        Ár
+                                        Dagur
+                                        Klukkustund
+                                        Akstur
+                                        Kílómetri
+                                        Metri
+                                        Lítri
+                                        Fermetri
+                                        Rúmmetri
+                                        Tonn
+                                        Kílóvattstund
+                                        Eining -->
+                                    <input type="text" class="unit" placeholder="stk.">
+                                </td>
                                 <td><input type="number" class="unit-price" placeholder="0" min="0" step="1.00"></td>
                                 <td>
                                     <select class="tax-category">
@@ -752,7 +770,7 @@
                         </tbody>
                     </table>
                 </div>
-                
+
                 <button type="button" id="addLineBtn" class="btn btn-secondary">
                     <span>+</span> Bæta við línu
                 </button>
@@ -847,6 +865,7 @@
             let totalWithoutTax = 0;
             let totalTax = 0;
             let totalWithTax = 0;
+            let fractionalParts = 0;
             
             document.querySelectorAll('.invoice-line').forEach(row => {
                 const amount = parseFloat(row.querySelector('.amount').textContent) || 0;
@@ -857,14 +876,15 @@
             });
             
             totalTax = totalWithTax - totalWithoutTax;
-            
+            fractionalParts = totalWithTax % 1;
+
             document.getElementById('taxableAmount').textContent = totalWithoutTax.toFixed(2);
             document.getElementById('taxAmount').textContent = totalTax.toFixed(2);
             document.getElementById('subtotalNoVAT').textContent = totalWithoutTax.toFixed(2);
             document.getElementById('totalVATAmount').textContent = totalTax.toFixed(2);
             document.getElementById('totalWithVAT').textContent = totalWithTax.toFixed(2);
-            document.getElementById('rounding').textContent = '0';
-            document.getElementById('totalPayable').textContent = totalWithTax.toFixed(2);
+            document.getElementById('rounding').textContent = fractionalParts.toFixed(2);
+            document.getElementById('totalPayable').textContent = totalWithTax.toFixed(0);
         }
         
         function addInvoiceLine() {

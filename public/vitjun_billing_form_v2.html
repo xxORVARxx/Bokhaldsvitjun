@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senda reikning - Vitjun</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .header {
+            background: linear-gradient(135deg, #809c13, #9bb01a);
+            color: white;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(128, 156, 19, 0.3);
+        }
+        .header h1 {
+            margin: 0 0 15px 0;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .header-description {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .info-list {
+            margin-top: 15px;
+            padding-left: 20px;
+        }
+        .info-list li {
+            margin-bottom: 10px;
+        }
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #809c13;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        .form-section h3 {
+            color: #809c13;
+            border-bottom: 2px solid #809c13;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        .required {
+            color: #e74c3c;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: 2px solid #809c13;
+            border-color: #809c13;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            accent-color: #809c13;
+        }
+        .invoice-lines-section {
+            margin-top: 40px;
+        }
+        .invoice-lines-section h3 {
+            color: #809c13;
+            border-bottom: 2px solid #809c13;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 5px;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        th:last-child {
+            display: none;
+        }
+        td:last-child {
+            border: none;
+        }
+        .invoice-line div,
+        .invoice-line input,
+        .invoice-line select {
+            width: 100%;
+            border: none;
+            padding: 8px 0px;
+            font-size: 12px;
+        }
+        .invoice-line select {
+            padding: 8px;
+        }
+        .invoice-line input:focus,
+        .invoice-line select:focus {
+            outline: 2px solid #809c13;
+        }
+        .invoice-line .item-code {
+            min-width: 100px;
+        }
+        .invoice-line .item-name {
+            min-width: 150px;
+        }
+        /*input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }*/
+        .invoice-line .unit-price {
+            appearance: textfield;
+        }
+        .item-name[contenteditable]:empty:before {
+            content: attr(data-placeholder);
+            color: #999;
+        }
+        .item-name[contenteditable]:empty::before {
+            content: "Nafn vöru/þjónustu";
+            color: gray;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #809c13, #9bb01a);
+            color: white;
+            box-shadow: 0 2px 8px rgba(128, 156, 19, 0.3);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #6d8411, #809c13);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(128, 156, 19, 0.4);
+        }
+        .btn-secondary {
+            background-color: #809c13;
+            color: white;
+            border: 2px solid #809c13;
+        }
+        .btn-secondary:hover {
+            background-color: #6d8411;
+            border-color: #6d8411;
+        }
+        .btn-remove-line {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1.2;
+        }
+        .btn-remove-line:hover {
+            background-color: #c0392b;
+        }
+        .invoice-summary {
+            background: linear-gradient(135deg, #f8f9fa, #e8f5d3);
+            padding: 20px;
+            border-radius: 4px;
+            margin-top: 20px;
+            border-left: 4px solid #809c13;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+        @media (max-width: 1063px) {
+            .summary-grid {
+                grid-template-columns: 1fr 50px 1fr;
+            }
+        }
+        @media (max-width: 750px) {
+            .summary-grid {
+                grid-template-columns: none;
+            }
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .total-row {
+            border-top: 2px solid #809c13;
+            padding-top: 10px;
+            font-size: 16px;
+            color: #809c13;
+        }
+        .form-actions {
+            margin-top: 30px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="header-text">
+                <h1>Vitjun</h1>
+                <div class="header-description">
+                    Hér getur Vitjun sent reikning með rafrænum hætti.
+                    <ul class="info-list">
+                        <li>Til að útbúið og senda reikning rafrænt eða reikningseyðublað fyrir skráningu sölureiknings þá skaltu setja þar það reiknringssnúmer sem samsvara reikningsnið merkið í þinni númerasetningu þú skalt þynna afrit af reikningseyðublaðið.</li>
+                        <li>Ef þú ert ekki með eigin sölukerfi eða miðlakað að þú vistir afrit af þessum skráningarniðrnum eða prentar hana út og geymir í varðvelslutna bókhaldi þ.e. 7 ár.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <form id="billingForm">
+            <div class="form-grid">
+                <!-- Birgi (Payer) Section -->
+                <div class="form-section">
+                    <h3>Birgi</h3>
+                    
+                    <div class="form-group">
+                        <label for="kennitala">Kennitala <span class="required">*</span></label>
+                        <input type="text" id="kennitala" name="kennitala" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nafn_birgja">Nafn birgja <span class="required">*</span></label>
+                        <input type="text" id="nafn_birgja" name="nafn_birgja" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="vsk_nr">VSK nr.</label>
+                        <input type="text" id="vsk_nr" name="vsk_nr">
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="ekki_vsk" name="ekki_vsk">
+                        <label for="ekki_vsk">Ekki VSK skyldur rekstur</label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="heimilisfang">Heimilisfang <span class="required">*</span></label>
+                        <input type="text" id="heimilisfang" name="heimilisfang" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="postnumer">Póstnúmer <span class="required">*</span></label>
+                        <input type="text" id="postnumer" name="postnumer" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="borg">Borg <span class="required">*</span></label>
+                        <input type="text" id="borg" name="borg" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="landsnumer">Landsnúmer</label>
+                        <select id="landsnumer" name="landsnumer">
+                            <option value="IS">IS</option>
+                            <option value="DK">DK</option>
+                            <option value="NO">NO</option>
+                            <option value="SE">SE</option>
+                            <option value="FI">FI</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nafn_tengilids">Nafn tengiliðs</label>
+                        <input type="text" id="nafn_tengilids" name="nafn_tengilids">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="netfang">Netfang</label>
+                        <input type="email" id="netfang" name="netfang">
+                    </div>
+                </div>
+
+                <!-- Viðskiptavinur (Customer) Section -->
+                <div class="form-section">
+                    <h3>Viðskiptavinur</h3>
+                    
+                    <div class="form-group">
+                        <label for="veldu_vidskiptavini">Veldu viðskiptavini <span class="required">*</span></label>
+                        <select id="veldu_vidskiptavini" name="veldu_vidskiptavini" required>
+                            <option value="">Veldu...</option>
+                            <option value="vitjun">Vitjun</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="kennitala_customer">Kennitala</label>
+                        <input type="text" id="kennitala_customer" name="kennitala_customer" value="460821-0450" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="heimilisfang_customer">Heimilisfang</label>
+                        <textarea id="heimilisfang_customer" name="heimilisfang_customer" readonly>Skálabrekka 13
+640, Húsavík, IS</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="deild_kostnadarstada">Deild/kostnaðarstaða</label>
+                        <select id="deild_kostnadarstada" name="deild_kostnadarstada">
+                            <option value="">Veldu...</option>
+                            <option value="deild1">Á ekki við</option>
+                            <option value="deild1">Deild 1</option>
+                            <option value="deild2">Deild 2</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nafn_tengilids_customer">Nafn tengiliðs</label>
+                        <input type="text" id="nafn_tengilids_customer" name="nafn_tengilids_customer">
+                    </div>
+                </div>
+
+                <!-- Grunnupplýsingar (Basic Information) Section -->
+                <div class="form-section">
+                    <h3>Grunnupplýsingar</h3>
+                    
+                    <div class="form-group">
+                        <label for="solureikningur_nr">Sölureikningur nr. <span class="required">*</span></label>
+                        <input type="text" id="solureikningur_nr" name="solureikningur_nr" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="dagsetning_reiknings">Dagsetning reiknings <span class="required">*</span></label>
+                        <input type="date" id="dagsetning_reiknings" name="dagsetning_reiknings" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gjalddagi">Gjalddagi <span class="required">*</span></label>
+                        <input type="date" id="gjalddagi" name="gjalddagi" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tilvisun_kaupanda">Tilvísun kaupanda</label>
+                        <input type="text" id="tilvisun_kaupanda" name="tilvisun_kaupanda">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="vidfang">Viðfang</label>
+                        <input type="text" id="vidfang" name="vidfang">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="verknumer">Verknúmer</label>
+                        <input type="text" id="verknumer" name="verknumer">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="athugasemdir">Athugasemdir</label>
+                        <textarea id="athugasemdir" name="athugasemdir" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gjaldmidill">Gjaldmiðill <span class="required">*</span></label>
+                        <select id="gjaldmidill" name="gjaldmidill" required>
+                            <option value="ISK">Íslensk króna (ISK)</option>
+                            <option value="EUR">Evra (EUR)</option>
+                            <option value="USD">Bandaríkjadalur (USD)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reikningslínur (Invoice Lines) Section -->
+            <div class="invoice-lines-section">
+                <h3>Reikningslínur</h3>
+                
+                <div class="table-container">
+                    <table id="invoiceTable">
+                        <thead>
+                            <tr>
+                                <th>Vörunr.</th>
+                                <th>Nafn</th>
+                                <th>Fjöldi</th>
+                                <th>Mælieining</th>
+                                <th>Verð pr. einingu</th>
+                                <th>Skattflokkur</th>
+                                <th>Afsláttur %</th>
+                                <th>Upphæð</th>
+                                <th>Upphæð með skatti</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoiceTableBody">
+                            <!-- Lines will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <button type="button" id="addLineBtn" class="btn btn-secondary">
+                    <span>+</span> Bæta við línu
+                </button>
+                
+                <!-- Summary Section -->
+                <div class="invoice-summary">
+                    <div class="summary-grid">
+                        <div class="summary-left">
+                            <div class="summary-row">
+                                <span>Skattskyldt upphæð:</span>
+                                <span id="taxableAmount">0</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Skattur:</span>
+                                <span id="taxAmount">0</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Samtals án VSK:</span>
+                                <span id="subtotalNoVAT">0</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Samtals VSK upphæð:</span>
+                                <span id="totalVATAmount">0</span>
+                            </div>
+                        </div>
+                        <div></div>
+                        <div class="summary-right">
+                            <div class="summary-row">
+                                <span>Samtals með VSK:</span>
+                                <span id="totalWithVAT">0</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Afrunningur aura:</span>
+                                <span id="rounding">0</span>
+                            </div>
+                            <div class="summary-row total-row">
+                                <span><strong>Til greiðslu:</strong></span>
+                                <span id="totalPayable"><strong>0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Senda reikning</button>
+                <button type="reset" class="btn btn-secondary">Hreinsa</button>
+                <button type="button" onclick="downloadCompleteInvoiceAsJson()" class="btn btn-secondary">Sækja gögn (JSON)</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let formData;
+        // Store invoice lines data in memory with cookie persistence
+        let invoiceLines = [];
+        let isInitialized = false;
+
+        // download a file named vitjun_invoice_lines_YYYY-MM-DD.json with the current date, containing the formatted JSON data of the invoice.
+        function downloadCompleteInvoiceAsJson() {
+            function parseCurrency(str) {
+                return parseFloat(
+                    str.replace(/[^\d,]/g, '')  // Keep only digits and comma.
+                    .replace(',', '.')          // Replace comma with period.
+                );
+            }
+
+            try {
+                // Capture all form data
+                const invoiceData = {
+                    // Birgi (Supplier) data
+                    supplier: {
+                        kennitala: document.getElementById('kennitala').value,
+                        nafn_birgja: document.getElementById('nafn_birgja').value,
+                        vsk_nr: document.getElementById('vsk_nr').value,
+                        ekki_vsk: document.getElementById('ekki_vsk').checked,
+                        heimilisfang: document.getElementById('heimilisfang').value,
+                        postnumer: document.getElementById('postnumer').value,
+                        borg: document.getElementById('borg').value,
+                        landsnumer: document.getElementById('landsnumer').value,
+                        nafn_tengilids: document.getElementById('nafn_tengilids').value,
+                        netfang: document.getElementById('netfang').value
+                    },
+                    
+                    // Viðskiptavinur (Customer) data
+                    customer: {
+                        veldu_vidskiptavini: document.getElementById('veldu_vidskiptavini').value,
+                        kennitala_customer: document.getElementById('kennitala_customer').value,
+                        heimilisfang_customer: document.getElementById('heimilisfang_customer').value,
+                        deild_kostnadarstada: document.getElementById('deild_kostnadarstada').value,
+                        nafn_tengilids_customer: document.getElementById('nafn_tengilids_customer').value
+                    },
+                    
+                    // Grunnupplýsingar (Basic Information) data
+                    basicInfo: {
+                        solureikningur_nr: document.getElementById('solureikningur_nr').value,
+                        dagsetning_reiknings: document.getElementById('dagsetning_reiknings').value,
+                        gjalddagi: document.getElementById('gjalddagi').value,
+                        tilvisun_kaupanda: document.getElementById('tilvisun_kaupanda').value,
+                        vidfang: document.getElementById('vidfang').value,
+                        verknumer: document.getElementById('verknumer').value,
+                        athugasemdir: document.getElementById('athugasemdir').value,
+                        gjaldmidill: document.getElementById('gjaldmidill').value
+                    },
+                    
+                    // Invoice lines array
+                    invoiceLines: invoiceLines,
+                    
+                    // Summary calculations (current totals)
+                    summary: {
+                        taxableAmount: parseCurrency(document.getElementById('taxableAmount').textContent) || 0,
+                        taxAmount: parseCurrency(document.getElementById('taxAmount').textContent) || 0,
+                        subtotalNoVAT: parseCurrency(document.getElementById('subtotalNoVAT').textContent) || 0,
+                        totalVATAmount: parseCurrency(document.getElementById('totalVATAmount').textContent) || 0,
+                        totalWithVAT: parseCurrency(document.getElementById('totalWithVAT').textContent) || 0,
+                        rounding: parseCurrency(document.getElementById('rounding').textContent) || 0,
+                        totalPayable: parseCurrency(document.getElementById('totalPayable').textContent) || 0
+                    },
+                    
+                    // Metadata
+                    metadata: {
+                        exportDate: new Date().toISOString(),
+                        version: "1.0"
+                    }
+                };
+                
+                // Convert to JSON string with formatting
+                const jsonData = JSON.stringify(invoiceData, null, 2);
+                
+                // Create a blob with the JSON data
+                const blob = new Blob([jsonData], { type: 'application/json' });
+                
+                // Create a temporary download link
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${new Date().toISOString().split('T')[0]}_${invoiceData.customer.kennitala_customer}_vitjun_${invoiceData.basicInfo.solureikningur_nr.padStart(4, '0')}.json`;
+                
+                // Trigger the download
+                document.body.appendChild(link);
+                link.click();
+                
+                // Clean up
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                
+                console.log('Complete invoice data downloaded as JSON');
+            } catch (error) {
+                console.error('Error downloading complete invoice data:', error);
+                alert('Villa við niðurhal gagna');
+            }
+        }
+
+
+        // Cookie helper functions
+        function setCookie(name, value, days = 7) {
+            const expires = new Date();
+            expires.setTime(expires.getTime() + (days * 24 * 60 * 60 * 1000));
+            document.cookie = `${name}=${encodeURIComponent(value)};expires=${expires.toUTCString()};path=/`;
+        }
+
+        function getCookie(name) {
+            const nameEQ = name + "=";
+            const ca = document.cookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+                if (c.indexOf(nameEQ) === 0) {
+                    return decodeURIComponent(c.substring(nameEQ.length, c.length));
+                }
+            }
+            return null;
+        }
+
+        function deleteCookie(name) {
+            document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/`;
+        }
+
+        // Save invoice lines to cookie
+        function saveInvoiceLinesToCookie() {
+            try {
+                const dataToSave = JSON.stringify(invoiceLines);
+                setCookie('vitjun_invoice_lines', dataToSave, 30); // Save for 30 days
+                console.log('Invoice lines saved to cookie');
+            } catch (error) {
+                console.warn('Could not save invoice lines to cookie:', error);
+            }
+        }
+
+        // Load invoice lines from cookie
+        function loadInvoiceLinesFromCookie() {
+            try {
+                const savedData = getCookie('vitjun_invoice_lines');
+                if (savedData) {
+                    const parsedData = JSON.parse(savedData);
+                    if (Array.isArray(parsedData) && parsedData.length > 0) {
+                        invoiceLines = parsedData;
+                        console.log('Invoice lines loaded from cookie');
+                        return true;
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load invoice lines from cookie:', error);
+            }
+            return false;
+        }
+
+        // Initialize with default line or load from cookie
+        function initializeInvoiceLines() {
+            if (!isInitialized) {
+                // Try to load from cookie first
+                const loadedFromCookie = loadInvoiceLinesFromCookie();
+                
+                // If nothing loaded from cookie, use default
+                if (!loadedFromCookie) {
+                    invoiceLines = [{
+                        itemCode: '',
+                        itemName: '',
+                        quantity: 1,
+                        unit: 'stk.',
+                        unitPrice: 0,
+                        taxCategory: '24',
+                        discount: 0
+                    }];
+                }
+                isInitialized = true;
+            }
+        }
+
+        // Auto-fill customer data when selecting Vitjun
+        document.getElementById('veldu_vidskiptavini').addEventListener('change', function() {
+            if (this.value === 'vitjun') {
+                document.getElementById('kennitala_customer').value = '460821-0450';
+                document.getElementById('heimilisfang_customer').value = 'Skálabrekka 13\n640, Húsavík, IS';
+            } else {
+                document.getElementById('kennitala_customer').value = '';
+                document.getElementById('heimilisfang_customer').value = '';
+            }
+        });
+
+        // Set default dates
+        function setDefaultDates() {
+            const today = new Date().toISOString().split('T')[0];
+            const dueDate = new Date();
+            dueDate.setDate(dueDate.getDate() + 30);
+            const dueDateStr = dueDate.toISOString().split('T')[0];
+
+            document.getElementById('dagsetning_reiknings').value = today;
+            document.getElementById('gjalddagi').value = dueDateStr;
+        }
+
+        // Save line data to memory and cookie
+        function saveLineData(index, field, value) {
+            if (!invoiceLines[index]) {
+                invoiceLines[index] = {
+                    itemCode: '',
+                    itemName: '',
+                    quantity: 1,
+                    unit: 'stk.',
+                    unitPrice: 0,
+                    taxCategory: '24',
+                    discount: 0
+                };
+            }
+            invoiceLines[index][field] = value;
+            
+            // Save to cookie whenever data changes
+            saveInvoiceLinesToCookie();
+        }
+
+        // Create invoice line HTML
+        function createInvoiceLineHTML(index, data) {
+            const lineData = {
+                itemCode: data.itemCode || '',
+                itemName: data.itemName || '',
+                quantity: data.quantity || 1,
+                unit: data.unit || 'stk.',
+                unitPrice: data.unitPrice || 0,
+                taxCategory: data.taxCategory || '24',
+                discount: data.discount || 0
+            };
+
+            const row = document.createElement('tr');
+            row.className = 'invoice-line';
+            row.setAttribute('data-line-index', index);
+            row.innerHTML = `
+                <td><input type="text" class="item-code" placeholder="Vörunr." value="${lineData.itemCode}"></td>
+                <td><div class="item-name" role="textbox" contenteditable="true">${lineData.itemName}</div></td>
+                <td><input type="number" class="quantity" placeholder="1" min="1" step="1.00" value="${lineData.quantity}"></td>
+                <td><input type="text" class="unit" placeholder="stk." value="${lineData.unit}"></td>
+                <td><input type="number" class="unit-price" placeholder="kr" value="${lineData.unitPrice}"></td>
+                <td>
+                    <select class="tax-category">
+                        <option value="24" ${lineData.taxCategory === '24' ? 'selected' : ''}>Hefðbundinn skattur (24%)</option>
+                        <option value="11" ${lineData.taxCategory === '11' ? 'selected' : ''}>Lækkað taxti (11%)</option>
+                        <option value="0" ${lineData.taxCategory === '0' ? 'selected' : ''}>Enginn skattur (0%)</option>
+                    </select>
+                </td>
+                <td><input type="number" class="discount" placeholder="0" min="0" max="100" step="1.00" value="${lineData.discount}"></td>
+                <td class="amount">0</td>
+                <td class="amount-with-tax">0</td>
+                <td><button type="button" class="btn-remove-line">×</button></td>
+            `;
+            return row;
+        }
+
+        // Render all invoice lines
+        function renderInvoiceLines() {
+            const tbody = document.getElementById('invoiceTableBody');
+            
+            // Clear existing rows
+            while (tbody.firstChild) {
+                tbody.removeChild(tbody.firstChild);
+            }
+            
+            // Add all lines
+            invoiceLines.forEach((lineData, index) => {
+                const row = createInvoiceLineHTML(index, lineData);
+                tbody.appendChild(row);
+                attachLineEvents(row);
+            });
+
+            // Calculate totals for all lines
+            document.querySelectorAll('.invoice-line').forEach(row => {
+                calculateLineTotal(row);
+            });
+        }
+
+        // Invoice line calculations
+        function calculateLineTotal(row) {
+            const quantity = parseFloat(row.querySelector('.quantity').value) || 0;
+            const unitPrice = parseFloat(row.querySelector('.unit-price').value) || 0;
+            const discount = parseFloat(row.querySelector('.discount').value) || 0;
+            const taxRate = parseFloat(row.querySelector('.tax-category').value) || 0;
+            
+            const subtotal = quantity * unitPrice;
+            const discountAmount = subtotal * (discount / 100);
+            const amount = subtotal - discountAmount;
+            const taxAmount = amount * (taxRate / 100);
+            const amountWithTax = amount + taxAmount;
+            
+            row.querySelector('.amount').textContent = amount.toFixed(2);
+            row.querySelector('.amount-with-tax').textContent = amountWithTax.toFixed(2);
+            
+            updateSummary();
+        }
+        
+        function updateSummary() {
+            let totalWithoutTax = 0;
+            let totalTax = 0;
+            let totalWithTax = 0;
+            
+            document.querySelectorAll('.invoice-line').forEach(row => {
+                const amount = parseFloat(row.querySelector('.amount').textContent) || 0;
+                const amountWithTaxValue = parseFloat(row.querySelector('.amount-with-tax').textContent) || 0;
+                
+                totalWithoutTax += amount;
+                totalWithTax += amountWithTaxValue;
+            });
+            
+            totalTax = totalWithTax - totalWithoutTax;
+            const fractionalParts = totalWithTax % 1;
+
+            let n0 = new Intl.NumberFormat("is-IS", { style: "currency", currency: "ISK", roundingMode: "trunc"});
+            let n2 = new Intl.NumberFormat("is-IS", { style: "currency", currency: "ISK", minimumIntegerDigits: 1, minimumFractionDigits: 2, maximumFractionDigits: 2});
+            //console.log(n2.format(number));
+
+            document.getElementById('taxableAmount').textContent = n2.format(totalWithoutTax);
+            document.getElementById('taxAmount').textContent = n2.format(totalTax);
+            document.getElementById('subtotalNoVAT').textContent = n2.format(totalWithoutTax);
+            document.getElementById('totalVATAmount').textContent = n2.format(totalTax);
+            document.getElementById('totalWithVAT').textContent = n2.format(totalWithTax);
+            document.getElementById('rounding').textContent = n2.format(fractionalParts);
+            document.getElementById('totalPayable').textContent = n0.format(totalWithTax);
+        }
+        
+        function addInvoiceLine() {
+            const newLineData = {
+                itemCode: '',
+                itemName: '',
+                quantity: 1,
+                unit: 'stk.',
+                unitPrice: 0,
+                taxCategory: '24',
+                discount: 0
+            };
+            
+            invoiceLines.push(newLineData);
+            saveInvoiceLinesToCookie(); // Save after adding line
+            renderInvoiceLines();
+        }
+        
+        function attachLineEvents(row) {
+            const index = parseInt(row.getAttribute('data-line-index'));
+            
+            // Get all input elements
+            const itemCode = row.querySelector('.item-code');
+            const itemName = row.querySelector('.item-name');
+            const quantity = row.querySelector('.quantity');
+            const unit = row.querySelector('.unit');
+            const unitPrice = row.querySelector('.unit-price');
+            const taxCategory = row.querySelector('.tax-category');
+            const discount = row.querySelector('.discount');
+
+            // Add event listeners with Firefox-compatible approach
+            if (itemCode) {
+                itemCode.addEventListener('input', function() {
+                    saveLineData(index, 'itemCode', this.value);
+                });
+            }
+            
+            if (itemName) {
+                itemName.addEventListener('input', function() {
+                    saveLineData(index, 'itemName', this.textContent);
+                });
+            }
+            
+            if (quantity) {
+                quantity.addEventListener('input', function() {
+                    saveLineData(index, 'quantity', parseFloat(this.value) || 1);
+                    calculateLineTotal(row);
+                });
+            }
+            
+            if (unit) {
+                unit.addEventListener('input', function() {
+                    saveLineData(index, 'unit', this.value);
+                });
+            }
+            
+            if (unitPrice) {
+                unitPrice.addEventListener('input', function() {
+                    saveLineData(index, 'unitPrice', parseFloat(this.value) || 0);
+                    calculateLineTotal(row);
+                });
+            }
+            
+            if (taxCategory) {
+                taxCategory.addEventListener('change', function() {
+                    saveLineData(index, 'taxCategory', this.value);
+                    calculateLineTotal(row);
+                });
+            }
+            
+            if (discount) {
+                discount.addEventListener('input', function() {
+                    saveLineData(index, 'discount', parseFloat(this.value) || 0);
+                    calculateLineTotal(row);
+                });
+            }
+            
+            // Remove line functionality
+            const removeBtn = row.querySelector('.btn-remove-line');
+            if (removeBtn) {
+                removeBtn.addEventListener('click', function() {
+                    invoiceLines.splice(index, 1);
+                    
+                    // Ensure at least one line exists
+                    if (invoiceLines.length === 0) {
+                        addInvoiceLine();
+                    } else {
+                        saveInvoiceLinesToCookie(); // Save after removing line
+                        renderInvoiceLines();
+                    }
+                });
+            }
+        }
+        
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeInvoiceLines();
+            setDefaultDates();
+            renderInvoiceLines();
+            
+            // Add line button
+            const addLineBtn = document.getElementById('addLineBtn');
+            if (addLineBtn) {
+                addLineBtn.addEventListener('click', addInvoiceLine);
+            }
+
+            // Form reset functionality
+            const form = document.getElementById('billingForm');
+            if (form) {
+                form.addEventListener('reset', function() {
+                    // Clear cookie and reset invoice lines to default
+                    deleteCookie('vitjun_invoice_lines');
+                    
+                    invoiceLines = [{
+                        itemCode: '',
+                        itemName: '',
+                        quantity: 1,
+                        unit: 'stk.',
+                        unitPrice: 0,
+                        taxCategory: '24',
+                        discount: 0
+                    }];
+                    
+                    setTimeout(function() {
+                        renderInvoiceLines();
+                        setDefaultDates();
+                    }, 100);
+                });
+
+                // Form submission
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Optional: Clear the saved invoice lines after successful submission
+                    // deleteCookie('vitjun_invoice_lines');
+                    
+                    alert('Reikningur hefur verið sendur!');
+                });
+            }
+
+            // Show a small notification that data is being saved
+            const container = document.querySelector('.form-container');
+            if (container && getCookie('vitjun_invoice_lines')) {
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #809c13;
+                    color: white;
+                    padding: 10px 15px;
+                    border-radius: 4px;
+                    font-size: 12px;
+                    z-index: 1000;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+                `;
+                notification.textContent = '✓ Reikningslínur vistaðar';
+                document.body.appendChild(notification);
+                
+                // Remove notification after 3 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
